@@ -27,6 +27,18 @@ private:
   using BidMap = std::map<int64_t, Level, std::greater<int64_t>>;
   using AskMap = std::map<int64_t, Level, std::less<int64_t>>;
   using IndexMap = std::unordered_map<uint64_t, Locator>;
+
+  BidMap bids_;
+  AskMap asks_;
+  IndexMap index_;
+
+  template<typename BookMap, typename CanCrossFn, typename EmitFn>
+  uint32_t match_against(BookMap& opposite, uint64_t taker_id, uint64_t seq, uint8_t taker_side, uint32_t remaining, CanCrossFn&& can_Cross, EmitFn&& emit);
+
+  void rest_order(uint64_t order_id, int64_t price_ticks, uint32_t qty, uint8_t side);
+
+  void remove_resting(IndexMap::iterator idx_it);
+
 };
 
-} flash1_lob
+} // namespace flash1_lob
