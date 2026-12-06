@@ -146,7 +146,29 @@ public:
   }
 
   template<typename EmitFn>
-  void on_cancel(const cancel_t& cancel, EmitFn&& emit);
+  void on_cancel(const cancel_t& cancel, EmitFn&& emit){
+    auto idx_it = index_.find(cancel.order_id);
+    if(idx_it == index_.end()){
+      me_report_t rej{};
+      rej.type = ME_CANCEL_REJECT;
+      rej.sequence_number = cancel.sequence_number;
+      rej.order = cancel.order_id;
+      emit(rej);
+      return;
+    }
+
+    const uint8_t side = idx_it->second.side;
+    const int64_t price = idx_it->second.price_ticks;
+    remove_resting(idx_it);
+
+    me_report_t ack{};
+    ack.type = ME_CANCEL_ACK;
+    ack.side = side;
+    ack.sequence_number = cancel.sequence_number;
+    ack.order_id = cancel.order_id;
+    ack.price_ticks = price;
+    emit(ack);
+  }
 
   template<typename EmitFn>
   void on_modify(const modify_t& mod, EmitFn&& emit);
