@@ -105,7 +105,45 @@ private:
 
 public:
   template<typename EmitFn>
-  void on_new_order(const new_order_t& order, EmitFn&& emit);
+  void on_new_order(const new_order_t& order, EmitFn&& emit){
+    me_report_t ack{};
+    ack.type = ME_ORDER_ACK;
+    ack.side = order.side;
+    ack.sequence_number = order.sequence_number;
+    ack.order_id = order.order_id;
+    ack.price_ticks = order.price_ticks;
+    ack.quantity = order.quantity;
+    emit(ack);
+
+    uint32_t remaining = order.quantity;
+    if(order.side == 0){
+      remaining = match_against(
+                  asks_, order.order_id, order.sequence_number, order.side, remaining,
+                  [&](int64_t best_price){ return best_price <= order.price_ticks; },
+                  emit
+                );
+    }else{
+      remaining = match_against(
+                  bids_, order.order_id, order.sequence_number, order.side, remaining,
+                  [&](int64_t best_price){ return best_price >= order.price_ticks; },
+                  emit
+                );
+    }
+
+    if(remaining > 0){
+      if(order.ioc != 0){
+        me_report_t cancel_ack{};
+        cancel_ack.type = ME_CANCEL_ACK;
+        cancel_ack.side = order.side;
+        cancel_ack.sequence_number = order.sequence_number;
+        cancel_ack.order_id = order.order_id;
+        cancel_ack.price_ticks = order.price_ticks;
+        emit(cancel_ack);
+      }else{
+        rest_order(order.order_id, order.price_ticks, remaining, order.side);
+      }
+    }
+  }
 
   template<typename EmitFn>
   void on_cancel(const cancel_t& cancel, EmitFn&& emit);
