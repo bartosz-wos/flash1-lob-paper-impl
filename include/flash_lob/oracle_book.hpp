@@ -124,7 +124,15 @@ public:
   }
 
   [[nodiscard]]
-  uint64_t depth_at(int64_t price_ticks, uint8_t side) const;
+  uint64_t depth_at(int64_t price_ticks, uint8_t side) const{
+    if(side == 0){
+      auto it = bids_.find(price_ticks);
+      return it == bids_.end() ? 0 : it->second.total_qty;
+    }
+
+    auto it = asks_.find(price_ticks);
+    return it == asks_.end() ? 0 : it->second.total_qty;
+  }
 
   void clear(){
     bids_.clear();
