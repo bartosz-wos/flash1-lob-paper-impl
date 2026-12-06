@@ -83,7 +83,25 @@ private:
     index_.emplace(order_id, Locator{side, price_ticks, it});
   }
 
-  void remove_resting(IndexMap::iterator idx_it);
+  void remove_resting(IndexMap::iterator idx_it){
+    const Locator loc = idx_it->second;
+    index_.erase(idx_it);
+
+    auto erase_from = [&]<typename T>(T& book){
+      auto level_it = book.find(loc.price_ticks);
+      level_it->second.total_qty -= loc.order_it->quantity;
+      level_it->second.orders.erase(loc.order_it);
+      if(level_it->second.orders.empty()){
+        book.erase(level_it);
+      }
+    };
+
+    if(loc.side == 0){
+      erase_from(bids_);
+    }else{
+      erase_from(asks_);
+    }
+  }
 
 public:
   [[nodiscard]]
