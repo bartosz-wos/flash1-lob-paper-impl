@@ -104,6 +104,15 @@ private:
   }
 
 public:
+  template<typename EmitFn>
+  void on_new_order(const new_order_t& order, EmitFn&& emit);
+
+  template<typename EmitFn>
+  void on_cancel(const cancel_t& cancel, EmitFn&& emit);
+
+  template<typename EmitFn>
+  void on_modify(const modify_t& mod, EmitFn&& emit);
+
   [[nodiscard]]
   int64_t best_bid() const{
     return bids_.empty() ? std::numeric_limits<int64_t>::min() : bids_.begin()->first;
@@ -113,6 +122,9 @@ public:
   int64_t best_ask() const{
     return asks_.empty() ? std::numeric_limits<int64_t>::max() : asks_.begin()->first;
   }
+
+  [[nodiscard]]
+  uint64_t depth_at(int64_t price_ticks, uint8_t side) const;
 
   void clear(){
     bids_.clear();
