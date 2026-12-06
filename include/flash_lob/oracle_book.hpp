@@ -49,6 +49,12 @@ public:
   int64_t best_ask() const{
     return asks_.empty() ? std::numeric_limits<int64_t>::max() : asks_.begin()->first;
   }
+
+  void clear(){
+    bids_.clear();
+    asks_.clear();
+    index_.clear();
+  }
 };
 
 } // namespace flash1_lob
