@@ -33,7 +33,46 @@ private:
   IndexMap index_;
 
   template<typename BookMap, typename CanCrossFn, typename EmitFn>
-  uint32_t match_against(BookMap& opposite, uint64_t taker_id, uint64_t seq, uint8_t taker_side, uint32_t remaining, CanCrossFn&& can_Cross, EmitFn&& emit);
+  uint32_t match_against(BookMap& opposite, uint64_t taker_id, uint64_t seq, uint8_t taker_side, uint32_t remaining, CanCrossFn&& can_cross, EmitFn&& emit){
+    while(remaining > 0 && !opposite.empty()){
+      auto level_it = opposite.begin();
+      if(!can_cross(level_it->first)){
+        break;
+      }
+
+      Level& level = level_it->second;
+      while(remaining > 0 && !level.orders.empty()){
+        Order& resting_order = level.orders.front();
+        const uint32_t fill_qty = std::min(remaining, resting_order.quantity);
+
+        me_report_t trade{};
+        trade.type = ME_TRADE;
+        trade.side = taker_side;
+        trade.sequence_number = seq;
+        trade.order_id = taker_id;
+        trade.price_ticks = resting_order.price_ticks;
+        trade.quantity = fill_qty;
+        trade.maker_order_id = resting_order.order_id;
+        trade.taker_order_id = taker_id;
+        emit(trade);
+
+        remaining -= fill_qty;
+        resting_order.quantity -= fill_qty;
+        level.total_qty -= fill_qty;
+
+        if(resting_order.quantity == 0){
+          index_.erase(resting_order.order_id);
+          level.orders.pop_front();
+        }
+      }
+
+      if(level.orders.empty()){
+        opposite.erase(level_it);
+      }
+    }
+
+    return remaining;
+  }
 
   void rest_order(uint64_t order_id, int64_t price_ticks, uint32_t qty, uint8_t side);
 
