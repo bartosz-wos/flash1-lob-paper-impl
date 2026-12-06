@@ -39,6 +39,16 @@ private:
 
   void remove_resting(IndexMap::iterator idx_it);
 
+public:
+  [[nodiscard]]
+  int64_t best_bid() const{
+    return bids_.empty() ? std::numeric_limits<int64_t>::min() : bids_.begin()->first;
+  }
+
+  [[nodiscard]]
+  int64_t best_ask() const{
+    return asks_.empty() ? std::numeric_limits<int64_t>::max() : asks_.begin()->first;
+  }
 };
 
 } // namespace flash1_lob
