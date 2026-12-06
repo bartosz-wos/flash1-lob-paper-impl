@@ -74,7 +74,14 @@ private:
     return remaining;
   }
 
-  void rest_order(uint64_t order_id, int64_t price_ticks, uint32_t qty, uint8_t side);
+  void rest_order(uint64_t order_id, int64_t price_ticks, uint32_t qty, uint8_t side){
+    Level& level = (side == 0) ? bids_[price_ticks] : asks_[price_ticks];
+    level.orders.push_back(Order{order_id, price_ticks, qty, side});
+    level.total_qty += qty;
+
+    auto it = std::prev(level.orders.end());
+    index_.emplace(order_id, Locator{side, price_ticks, it});
+  }
 
   void remove_resting(IndexMap::iterator idx_it);
 
