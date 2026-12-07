@@ -204,7 +204,7 @@ public:
     }else{
       remaining = match_against(
                   bids_, mod.order_id, mod.sequence_number, side, remaining,
-                  [&](int64_t best_price){ return best_price >= order.new_price_ticks; },
+                  [&](int64_t best_price){ return best_price >= mod.new_price_ticks; },
                   emit
                 );
     }
