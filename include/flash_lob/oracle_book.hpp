@@ -152,7 +152,7 @@ public:
       me_report_t rej{};
       rej.type = ME_CANCEL_REJECT;
       rej.sequence_number = cancel.sequence_number;
-      rej.order = cancel.order_id;
+      rej.order_id = cancel.order_id;
       emit(rej);
       return;
     }
