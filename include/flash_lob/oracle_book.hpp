@@ -171,7 +171,48 @@ public:
   }
 
   template<typename EmitFn>
-  void on_modify(const modify_t& mod, EmitFn&& emit);
+  void on_modify(const modify_t& mod, EmitFn&& emit){
+    auto idx_it = index_.find(mod.order_id);
+    if(idx_it == index_.end()){
+      me_report_t rej{};
+      rej.type = ME_MODIFY_REJECT;
+      rej.sequence_number = mod.sequence_number;
+      rej.order_id = mod.order_id;
+      emit(rej);
+      return;
+    }
+
+    const uint8_t side = idx_it->second.side;
+    remove_resting(idx_it);
+
+    uint32_t remaining = mod.new_quantity;
+    if(side == 0){
+      remaining = match_against(
+                  asks_, mod.order_id, mod.sequence_number, side, remaining,
+                  [&](int64_t best_price){ return best_price <= mod.new_price_ticks; },
+                  emit
+                );
+    }else{
+      remaining = match_against(
+                  bids_, mod.order_id, mod.sequence_number, side, remaining,
+                  [&](int64_t best_price){ return best_price >= order.new_price_ticks; },
+                  emit
+                );
+    }
+
+    if(remaining > 0){
+      rest_order(mod.order_id, mod.new_price_ticks, remaining, side);
+    }
+
+    me_report_t ack{};
+    ack.type = ME_MODIFY_ACK;
+    ack.side = side;
+    ack.sequence_number = mod.sequence_number;
+    ack.order_id = mod.order_id;
+    ack.price_ticks = mod.new_price_ticks;
+    ack.quantity = mod.new_quantity;
+    emit(ack);
+  }
 
   [[nodiscard]]
   int64_t best_bid() const{
