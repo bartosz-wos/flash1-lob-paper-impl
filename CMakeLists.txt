@@ -15,3 +15,8 @@ target_include_directories(matching_engine_api
     INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/third_party
 )
+
+add_library(oracle_engine SHARED src/abi_oracle.cpp)
+target_include_directories(oracle_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(oracle_engine PRIVATE matching_engine_api)
+set_target_properties(oracle_engine PROPERTIES CXX_VISIBILITY_PRESET hidden)
