@@ -49,4 +49,22 @@ void engine_on_modify(const modify_t* modify){
   g_book.on_modify(*modify, emit_report);
 }
 
+ABI_EXPORT
+void engine_flush(void){}
+
+ABI_EXPORT
+int64_t engine_query_best_bid(void){
+  return g_book.best_bid();
+}
+
+ABI_EXPORT
+int64_t engine_query_best_ask(void){
+  return g_book.best_ask();
+}
+
+ABI_EXPORT
+uint64_t engine_query_depth_at(int64_t price_ticks, uint8_t side){
+  return g_book.depth_at(price_ticks, side);
+}
+
 } // extern "C"
