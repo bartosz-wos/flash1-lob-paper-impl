@@ -2,6 +2,15 @@
 
 #include "matching_engine_api.h"
 
+#include <cstdint>
+#include <functional>
+#include <iterator>
+#include <limits>
+#include <list>
+#include <map>
+#include <unordered_map>
+#include <algorithm>
+
 namespace flash1_lob{
 
 class OracleBook{
